@@ -1,0 +1,24 @@
+{
+  "port": 8866,
+  "host": "0.0.0.0",
+  "accessToken": "your-custom-access-token",
+  "upstreamBaseUrl": "https://generativelanguage.googleapis.com",
+  "upstreamProxy": "http://127.0.0.1:7890",
+  "cooldownSeconds": 50,
+  "maxRetries": 5,
+  "strategy": "round-robin",
+  "keys": [
+    {
+      "id": "key-1",
+      "key": "AIzaSyYOUR_GOOGLE_AI_STUDIO_API_KEY_1",
+      "label": "account-1",
+      "enabled": true
+    },
+    {
+      "id": "key-2",
+      "key": "AIzaSyYOUR_GOOGLE_AI_STUDIO_API_KEY_2",
+      "label": "account-2",
+      "enabled": false
+    }
+  ]
+}

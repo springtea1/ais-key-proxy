@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIS Key Hub · 局域网多密钥反代台</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #171f30;
+      --border: #253047;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --accent: #56b6f7;
+      --accent-dim: rgba(86, 182, 247, 0.14);
+      --green: #34d399;
+      --green-dim: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-dim: rgba(251, 191, 36, 0.14);
+      --red: #f87171;
+      --red-dim: rgba(248, 113, 113, 0.14);
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, #132038 0%, var(--bg) 48%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 12px var(--green);
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .grid-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      margin-bottom: 0;
+      padding: 14px 16px;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .stat-val {
+      font-size: 26px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0;
+    }
+    .endpoints {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 10px;
+    }
+    .ep-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ep-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .ep-name {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .ep-url {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      color: var(--accent);
+      word-break: break-all;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+    }
+    @media (max-width: 900px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input, textarea, select {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 13px;
+      outline: none;
+      font-family: inherit;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+    }
+    textarea {
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #08101c;
+      font-weight: 600;
+    }
+    .btn-primary:hover { opacity: 0.9; color: #08101c; }
+    .btn-danger:hover { border-color: var(--red); color: var(--red); }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .b-green { background: var(--green-dim); color: var(--green); }
+    .b-amber { background: var(--amber-dim); color: var(--amber); }
+    .b-red { background: var(--red-dim); color: var(--red); }
+    .b-muted { background: rgba(139, 155, 180, 0.14); color: var(--muted); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .table-wrap { overflow-x: auto; }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+    .err-tip {
+      font-size: 11px;
+      color: var(--red);
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .chat-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px;
+      min-height: 130px;
+      max-height: 260px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+    .log-list {
+      max-height: 240px;
+      overflow-y: auto;
+      font-size: 12px;
+    }
+    .log-item {
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(37, 48, 71, 0.6);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: #1a2438;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="dot"></div>
+        <div>
+          <h1>AIS Key Hub · 局域网多密钥反代台</h1>
+          <div class="sub">支持 OpenAI `/v1` 与 Gemini 原生 `/v1beta` · 按模型独立轮询与冷却隔离 · 429 无感换 Key</div>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:0">
+        <button class="btn" onclick="refreshState()">刷新状态</button>
+        <button class="btn" onclick="resetAllKeys()">全部解除冷却</button>
+      </div>
+    </header>
+
+    <div class="grid-stats">
+      <div class="card stat-card">
+        <div class="stat-label">可用密钥</div>
+        <div class="stat-val" id="st-active" style="color:var(--green)">0</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-label">冷却 / 异常 / 禁用</div>
+        <div class="stat-val" id="st-unavail" style="color:var(--amber)">0</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-label">累计调用次数</div>
+        <div class="stat-val" id="st-reqs">0</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-label">总成功率</div>
+        <div class="stat-val" id="st-rate" style="color:var(--accent)">100%</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">项目接入地址（同局域网设备可直接访问）</h2>
+        <span class="sub">给项目填 OpenAI Base URL 时带 `/v1`；原生 Gemini 客户端不带 `/v1`</span>
+      </div>
+      <div class="endpoints" id="endpoints"></div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">批量导入 AI Studio 密钥（AIza...）</h2>
+        </div>
+        <label>支持换行、逗号或空格批量粘贴多个 Key（自动去重）</label>
+        <textarea id="import-keys" rows="4" placeholder="AIzaSy...\nAIzaSy..."></textarea>
+        <div class="form-grid" style="margin-top:10px">
+          <div>
+            <label>批量备注前缀（可选）</label>
+            <input id="import-label" placeholder="例如：小号池A" />
+          </div>
+          <div style="display:flex;align-items:flex-end">
+            <button class="btn btn-primary" style="width:100%" onclick="importKeys()">写入密钥池</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">反代参数设置</h2>
+        </div>
+        <div class="form-grid">
+          <div>
+            <label>上游代理（直连/TUN留空，如 http://127.0.0.1:7897）</label>
+            <input id="cfg-proxy" placeholder="http://127.0.0.1:7897" />
+          </div>
+          <div>
+            <label>访问鉴权 Token（给项目填的 API Key，留空免密）</label>
+            <input id="cfg-token" placeholder="留空表示局域网直接免密调用" />
+          </div>
+          <div>
+            <label>轮询策略</label>
+            <select id="cfg-strategy">
+              <option value="round_robin">均匀轮询（Round Robin）</option>
+              <option value="least_used">最少调用优先（Least Used）</option>
+            </select>
+          </div>
+          <div>
+            <label>429 冷却秒数 / 最大换 Key 重试次数</label>
+            <div style="display:flex;gap:8px">
+              <input id="cfg-cooldown" type="number" min="5" value="60" />
+              <input id="cfg-retries" type="number" min="1" value="4" />
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:10px">
+          <label>上游 API 地址</label>
+          <input id="cfg-upstream" value="https://generativelanguage.googleapis.com" />
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="saveSettings()">保存设置</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">密钥池明细</h2>
+        <span class="sub" id="key-count-tip">共 0 把密钥</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>备注</th>
+              <th>密钥</th>
+              <th>状态</th>
+              <th>请求 / 成功 / 429</th>
+              <th>最近错误</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="keys-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">在线流式测试台</h2>
+          <div style="display:flex;gap:8px;align-items:center">
+            <label style="display:inline-flex;align-items:center;gap:5px;margin:0;cursor:pointer;font-size:12px">
+              <input type="checkbox" id="show-all-models" style="width:auto;margin:0" onchange="renderModelSelect()" />
+              显示已下架 / 多媒体等全部模型
+            </label>
+            <button class="btn" onclick="refreshModels()">刷新模型</button>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div>
+            <label>测试模型（也可在右侧自定义覆盖）</label>
+            <select id="test-model"></select>
+          </div>
+          <div>
+            <label>自定义模型名（留空则用左侧所选）</label>
+            <input id="test-model-custom" placeholder="例如：gemini-4-hydrogen" />
+          </div>
+        </div>
+        <div style="margin-top:10px">
+          <label>提示词</label>
+          <input id="test-prompt" value="用一句话告诉我你现在工作正常" />
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="runChatTest()">发送测试</button>
+        </div>
+        <div class="chat-box" id="test-output">等待测试...</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">最近调度日志</h2>
+          <button class="btn" onclick="clearLogs()">清空日志</button>
+        </div>
+        <div class="log-list" id="log-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let currentState = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('已复制: ' + text);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('已复制: ' + text);
+      }
+    }
+
+    async function api(path, body = null) {
+      const opts = body !== null
+        ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+        : { method: 'GET' };
+      const res = await fetch(path, opts);
+      return res.json();
+    }
+
+    function renderEndpoints(server) {
+      const container = document.getElementById('endpoints');
+      const port = server.port;
+      const list = [
+        { name: '本机控制台 / 原生 Gemini Base', url: `http://127.0.0.1:${port}` },
+        { name: '本机 OpenAI Base URL', url: `http://127.0.0.1:${port}/v1` }
+      ];
+      const physicalIps = (server.lanIps || []).filter(i => !i.virtual);
+      const showIps = physicalIps.length ? physicalIps : (server.lanIps || []);
+      for (const item of showIps.slice(0, 2)) {
+        list.push({ name: `局域网访问 (${item.iface})`, url: `http://${item.ip}:${port}` });
+        list.push({ name: `局域网 OpenAI Base URL (${item.iface})`, url: `http://${item.ip}:${port}/v1` });
+      }
+      container.innerHTML = list.map(ep => `
+        <div class="ep-box">
+          <div class="ep-meta">
+            <div class="ep-name">${ep.name}</div>
+            <div class="ep-url">${ep.url}</div>
+          </div>
+          <button class="btn" onclick="copyText('${ep.url}')">复制</button>
+        </div>
+      `).join('');
+    }
+
+    function renderKeys(keys) {
+      const tbody = document.getElementById('keys-tbody');
+      document.getElementById('key-count-tip').textContent = `共 ${keys.length} 把密钥`;
+      if (!keys.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:22px">池子还是空的，在左上角粘贴你的 AIza 密钥导入即可</td></tr>';
+        return;
+      }
+      tbody.innerHTML = keys.map(k => {
+        let badge = '<span class="badge b-green">可用</span>';
+        if (!k.enabled) badge = '<span class="badge b-muted">已禁用</span>';
+        else if (k.status === 'invalid') badge = '<span class="badge b-red">已失效</span>';
+        else if (k.coolingDown) badge = `<span class="badge b-amber">全局冷却 ${k.cooldownLeftSec}s</span>`;
+        else if (k.coolingModels && k.coolingModels.length > 0) {
+          badge = '<span class="badge b-green">部分可用</span> ' + k.coolingModels
+            .map(cm => `<span class="badge b-amber" style="margin-top:2px">${escapeHtml(cm.model)} 冷却 ${cm.leftSec}s</span>`)
+            .join(' ');
+        }
+
+        return `
+          <tr>
+            <td>${escapeHtml(k.label || '-')}</td>
+            <td class="mono">${escapeHtml(k.maskedKey)}</td>
+            <td>${badge}</td>
+            <td class="mono">${k.requests} / ${k.successes} / ${k.rateLimits}</td>
+            <td><div class="err-tip" title="${escapeHtml(k.lastError || '')}">${escapeHtml(k.lastError || '-')}</div></td>
+            <td>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="btn" onclick="testKey('${k.id}')">测活</button>
+                <button class="btn" onclick="toggleKey('${k.id}', ${!k.enabled})">${k.enabled ? '禁用' : '启用'}</button>
+                <button class="btn btn-danger" onclick="deleteKey('${k.id}')">删除</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderLogs(logs) {
+      const el = document.getElementById('log-list');
+      if (!logs.length) {
+        el.innerHTML = '<div style="color:var(--muted);padding:16px 0">暂无请求记录</div>';
+        return;
+      }
+      el.innerHTML = logs.map(l => {
+        const ok = l.status >= 200 && l.status < 300;
+        const t = new Date(l.time).toLocaleTimeString();
+        return `
+          <div class="log-item">
+            <div>
+              <span class="badge ${ok ? 'b-green' : 'b-red'}">${l.status}</span>
+              <span class="mono" style="margin-left:6px">${escapeHtml(l.model || l.type)}</span>
+              <span style="color:var(--muted);margin-left:6px">${escapeHtml(l.label || '')} (${escapeHtml(l.key || '')})</span>
+            </div>
+            <div class="mono" style="color:var(--muted)">
+              ${l.latencyMs ? l.latencyMs + 'ms · ' : ''}${t}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    let lastModelsSig = '';
+
+    function renderModelSelect(forceModels = null) {
+      const modelSel = document.getElementById('test-model');
+      const showAll = document.getElementById('show-all-models')?.checked;
+      const list = forceModels || (showAll ? (currentState?.allModels || currentState?.models || []) : (currentState?.models || []));
+      if (!list.length) return;
+      const sig = `${showAll ? 'all' : 'chat'}:${list.join(',')}`;
+      if (sig === lastModelsSig && modelSel.options.length) return;
+      lastModelsSig = sig;
+
+      const prev = modelSel.value;
+      const groups = [
+        { label: '4 代主力旗舰（推荐）', items: [] },
+        { label: '3.8 最新高速模型', items: [] },
+        { label: '其他最新对话模型', items: [] },
+        { label: '已下架 / 多媒体扩展', items: [] }
+      ];
+
+      for (const m of list) {
+        if (/^gemini-4-/.test(m)) groups[0].items.push(m);
+        else if (/^gemini-3\.8-/.test(m)) groups[1].items.push(m);
+        else if (/^gemini-(3\.9|[5-9])/.test(m)) groups[2].items.push(m);
+        else groups[3].items.push(m);
+      }
+
+      modelSel.innerHTML = groups
+        .filter(g => g.items.length > 0)
+        .map(g => `<optgroup label="${g.label}">${g.items.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('')}</optgroup>`)
+        .join('');
+
+      if (prev && list.includes(prev)) {
+        modelSel.value = prev;
+      } else if (list.includes('gemini-4-hydrogen')) {
+        modelSel.value = 'gemini-4-hydrogen';
+      }
+    }
+
+    async function refreshModels() {
+      showToast('正在从上游拉取最新模型列表...');
+      const res = await api('/api/models/refresh', {});
+      if (currentState) {
+        currentState.models = res.models || [];
+        currentState.allModels = res.allModels || [];
+      }
+      lastModelsSig = '';
+      renderModelSelect();
+      showToast(`已同步 ${(res.models || []).length} 个最新主力模型（上游共 ${(res.allModels || []).length} 个）`);
+    }
+
+    async function refreshState(fillSettings = false) {
+      const data = await api('/api/state');
+      currentState = data;
+
+      const active = data.keys.filter(k => k.enabled && k.status === 'active' && !k.coolingDown).length;
+      const unavail = data.keys.length - active;
+      const totalReq = data.keys.reduce((s, k) => s + k.requests, 0);
+      const totalOk = data.keys.reduce((s, k) => s + k.successes, 0);
+
+      document.getElementById('st-active').textContent = active;
+      document.getElementById('st-unavail').textContent = unavail;
+      document.getElementById('st-reqs').textContent = totalReq;
+      document.getElementById('st-rate').textContent = totalReq ? Math.round((totalOk / totalReq) * 100) + '%' : '100%';
+
+      renderEndpoints(data.server);
+      renderKeys(data.keys);
+      renderLogs(data.logs || []);
+      renderModelSelect();
+
+      if (fillSettings) {
+        document.getElementById('cfg-proxy').value = data.settings.upstreamProxy || '';
+        document.getElementById('cfg-token').value = data.settings.accessToken || '';
+        document.getElementById('cfg-strategy').value = data.settings.strategy || 'round_robin';
+        document.getElementById('cfg-cooldown').value = data.settings.cooldownSeconds || 60;
+        document.getElementById('cfg-retries').value = data.settings.maxRetries || 4;
+        document.getElementById('cfg-upstream').value = data.settings.upstreamBaseUrl || '';
+      }
+    }
+
+    async function importKeys() {
+      const rawText = document.getElementById('import-keys').value;
+      const label = document.getElementById('import-label').value;
+      const res = await api('/api/keys/import', { rawText, label });
+      document.getElementById('import-keys').value = '';
+      showToast(`导入完成：新增 ${res.added} 把，跳过重复 ${res.skipped} 把`);
+      refreshState();
+    }
+
+    async function saveSettings() {
+      const payload = {
+        upstreamProxy: document.getElementById('cfg-proxy').value,
+        accessToken: document.getElementById('cfg-token').value,
+        strategy: document.getElementById('cfg-strategy').value,
+        cooldownSeconds: Number(document.getElementById('cfg-cooldown').value),
+        maxRetries: Number(document.getElementById('cfg-retries').value),
+        upstreamBaseUrl: document.getElementById('cfg-upstream').value
+      };
+      await api('/api/settings', payload);
+      showToast('配置已保存');
+      refreshState();
+    }
+
+    async function testKey(id) {
+      showToast('正在测试连通性...');
+      const res = await api('/api/keys/test', { id });
+      showToast(res.ok ? `可用 (${res.latencyMs}ms)` : `失败 HTTP ${res.status}: ${res.detail}`);
+      refreshState();
+    }
+
+    async function toggleKey(id, enabled) {
+      await api('/api/keys/toggle', { id, enabled });
+      refreshState();
+    }
+
+    async function deleteKey(id) {
+      await api('/api/keys/delete', { id });
+      showToast('已删除');
+      refreshState();
+    }
+
+    async function resetAllKeys() {
+      await api('/api/keys/reset-all', {});
+      showToast('已重置全部密钥状态');
+      refreshState();
+    }
+
+    async function clearLogs() {
+      await api('/api/logs/clear', {});
+      refreshState();
+    }
+
+    async function runChatTest() {
+      const out = document.getElementById('test-output');
+      const customModel = document.getElementById('test-model-custom').value.trim();
+      const model = customModel || document.getElementById('test-model').value;
+      const prompt = document.getElementById('test-prompt').value;
+      const token = document.getElementById('cfg-token').value.trim();
+
+      out.textContent = `[${model}] 请求发送中...`;
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+        const res = await fetch('/v1/chat/completions', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            model,
+            stream: true,
+            messages: [{ role: 'user', content: prompt }]
+          })
+        });
+
+        if (!res.ok) {
+          out.textContent = '报错 HTTP ' + res.status + ': ' + await res.text();
+          refreshState();
+          return;
+        }
+
+        out.textContent = '';
+        let startedAnswer = false;
+        let hasThought = false;
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buf = '';
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += decoder.decode(value, { stream: true });
+          const lines = buf.split(/\r?\n/);
+          buf = lines.pop() || '';
+          for (const line of lines) {
+            const t = line.trim();
+            if (!t.startsWith('data:')) continue;
+            const d = t.slice(5).trim();
+            if (d === '[DONE]') continue;
+            try {
+              const obj = JSON.parse(d);
+              const deltaObj = obj.choices?.[0]?.delta || {};
+              if (deltaObj.reasoning_content) {
+                if (!hasThought) {
+                  out.textContent += '【思考】';
+                  hasThought = true;
+                }
+                out.textContent += deltaObj.reasoning_content;
+              }
+              if (deltaObj.content) {
+                if (hasThought && !startedAnswer) {
+                  out.textContent += '\n\n【回复】';
+                }
+                startedAnswer = true;
+                out.textContent += deltaObj.content;
+              }
+            } catch {}
+          }
+        }
+        refreshState();
+      } catch (err) {
+        out.textContent = '请求异常: ' + err.message;
+      }
+    }
+
+    refreshState(true);
+    setInterval(() => refreshState(false), 5000);
+  </script>
+</body>
+</html>
